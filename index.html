@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HMI Multilang OCR Layout Auditor</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, button, pre {
+            width: 100%;
+            margin-top: 10px;
+        }
+        pre {
+            background-color: #282c34;
+            padding: 10px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>HMI Multilang OCR Layout Auditor</h1>
+    <textarea id="input" rows="10">
+{
+    "boxes": [[10, 10, 50, 50], [60, 60, 100, 100], [10, 10, 100, 100]],
+    "texts": ["Hello", "World", "Truncated"],
+    "max_width": 40
+}
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        function detectTruncatedText(text, max_width) {
+            return text.length > max_width;
+        }
+
+        function detectOverlappingBoxes(boxes) {
+            for (let i = 0; i < boxes.length; i++) {
+                for (let j = i + 1; j < boxes.length; j++) {
+                    if (boxes[i][0] < boxes[j][2] && boxes[i][2] > boxes[j][0] && boxes[i][1] < boxes[j][3] && boxes[i][3] > boxes[j][1]) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function analyzeLayout(boxes, texts, max_width) {
+            const results = {
+                "truncated_texts": texts.map((text, index) => detectTruncatedText(text, max_width) ? index : null).filter(index => index !== null),
+                "overlapping_boxes": detectOverlappingBoxes(boxes)
+            };
+            return results;
+        }
+
+        document.getElementById('run').addEventListener('click', () => {
+            const input = document.getElementById('input').value;
+            const data = JSON.parse(input);
+            const result = analyzeLayout(data.boxes, data.texts, data.max_width);
+            document.getElementById('output').textContent = JSON.stringify(result, null, 2);
+        });
+
+        document.getElementById('run').click();
+    </script>
+</body>
+</html>
